@@ -1,9 +1,11 @@
 // The main page's examples: pre-rendered verses (audio/examples/, made by tools/render_examples.py in the research
 // repo), one card each: metre · source, the verse, play. One at a time; each syllable lit as it is sung (as the Tune
 // Lab's ③ does it); the text follows the page's script (script.js).
+// The About page's maṅgalācaraṇam (#mangala, audio/mangala/, tools/render_mangala.py) plays the same way.
 (() => {
-  const box = document.getElementById("examples");
+  const box = document.getElementById("examples") || document.getElementById("mangala");
   if (!box) return;
+  const dir = box.id === "mangala" ? "audio/mangala" : "audio/examples";
   const audio = new Audio();
   let playing = null, frame = 0;
   const stop = () => {
@@ -27,10 +29,11 @@
     const typed = shown.map((l, i) => l.slice(0, l.length - ends[i].length)).join("\n"), syl = ex.syllables || [];
     const out = []; let at = 0, ok = syl.length > 0;
     for (let k = 0; k < syl.length && ok; k++) {
-      const gap = /^\s*/.exec(typed.slice(at))[0]; at += gap.length;
-      let t = syl[k].text;
+      const gap = /^[\s-]*/.exec(typed.slice(at))[0]; at += gap.length;   // "-": म-य-र-स… as written
+      const norm = (x) => x.replace(/[\u1CF5\u1CF6]/g, "\u0903");   // jihvāmūlīya / upadhmānīya: written ः
+      let t = norm(syl[k].text);
       if (!typed.startsWith(t, at)) {
-        const next = syl[k + 1], j = next ? typed.indexOf(next.text, at + 1) : typed.length;
+        const next = syl[k + 1], j = next ? typed.indexOf(norm(next.text), at + 1) : typed.length;
         if (j < 0 || j - at > 8) { ok = false; break; }
         t = typed.slice(at, j).replace(/\s+$/, "");
       }
@@ -55,7 +58,7 @@
     }
     out.forEach(([gap, t]) => {
       if (gap.includes("\n")) { end(); line++; el.appendChild(document.createElement("br")); }
-      else if (gap) el.appendChild(document.createTextNode(" "));
+      else if (gap) el.appendChild(document.createTextNode(gap.includes("-") ? "-" : " "));
       const sp = document.createElement("span"); sp.textContent = t; el.appendChild(sp); spans.push(sp);
     });
     if (at < typed.length) el.appendChild(document.createTextNode(typed.slice(at)));
@@ -63,17 +66,21 @@
     return spans;
   }
 
-  const get = (f) => fetch(`audio/examples/${f}?m=v17c-k10`).then((r) => r.ok ? r.json() : []).catch(() => []);
-  Promise.all([get("examples.json"), window.PINGALA_API === "" ? get("examples_local.json") : []])   // local-only
-    .then(([pub, loc]) => pub.concat(loc)).then((list) => {                                         // (Vedic) examples
+  const get = (f) => fetch(`${dir}/${f}?m=v17c-k11`).then((r) => r.ok ? r.json() : []).catch(() => []);
+  const files = dir === "audio/mangala" ? [get("mangala.json")]
+    : [get("examples.json"), window.PINGALA_API === "" ? get("examples_local.json") : []];   // local-only (Vedic) examples
+  Promise.all(files).then((parts) => [].concat(...parts)).then((list) => {
+    if (!list.length) return;
+    if (dir === "audio/mangala") box.replaceChildren();          // the verses as written, until now: played from here on
     for (const ex of list) {
+      if (ex.head) { const h = document.createElement("p"); h.className = "who"; h.textContent = ex.head; box.appendChild(h); }
       const card = document.createElement("article");
       card.className = "ex";
       const btn = document.createElement("button");
       btn.className = "ex-play"; btn.type = "button"; btn.setAttribute("aria-label", "Play");
       btn.innerHTML = '<span class="tri"></span>';
       const meta = document.createElement("div");
-      meta.className = "ex-meta"; meta.textContent = [ex.metre, ex.source_url ? "" : ex.source].filter(Boolean).join(" · ");   // the tune isn't shown (your call)
+      meta.className = "ex-meta"; meta.hidden = dir === "audio/mangala"; meta.textContent = [ex.metre, ex.source_url ? "" : ex.source].filter(Boolean).join(" · ");   // the tune isn't shown (your call)
       if (ex.source && ex.source_url) {                    // a source with a link
         const a = document.createElement("a");
         a.href = ex.source_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = ex.source;
@@ -89,7 +96,7 @@
         if (playing && playing.card === card) { audio.pause(); return; }
         const player = document.getElementById("player");
         if (player && !player.paused) player.pause();          // the chant above stops
-        stop(); audio.src = `audio/examples/${ex.id}.mp3?m=v17c-k10`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
+        stop(); audio.src = `${dir}/${ex.id}.mp3?m=v17c-k11`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
         audio.play().then(() => { playing = { card, spans, syl: ex.syllables || [] }; card.classList.add("on"); tick(); }).catch(() => {});
       });
       box.appendChild(card);

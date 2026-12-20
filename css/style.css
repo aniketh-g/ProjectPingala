@@ -688,5 +688,6 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 /* About: the maṅgalācaraṇam, before everything */
 .about .mangala { text-align: center; margin: .4rem auto 2.6rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); max-width: 40rem; }
 .about .mangala p { font-family: var(--deva); font-size: 1.18rem; line-height: 1.85; margin: 0 0 1.4rem; color: var(--ink); }
-.about .mangala p.who { font-size: .95rem; color: var(--muted); margin: -.9rem 0 0; }
-.about .mangala p.after { margin: 1.6rem 0 0; }
+.about .mangala p.who { font-size: .95rem; color: var(--muted); margin: .4rem 0 .6rem; letter-spacing: .02em; }
+.about .mangala .ex { justify-content: center; align-items: center; margin: 0 0 1.1rem; }
+.about .mangala .ex-text { font-size: 1.18rem; line-height: 1.85; text-align: left; margin: 0; }
