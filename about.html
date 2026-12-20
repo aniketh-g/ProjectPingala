@@ -39,12 +39,12 @@
       <li><b>Complete prosody control:</b> A dedicated duration head gives precise control over metrical rhythm, including <i>yati</i>s (caesurae).</li>
       <li><b>Rhythm–melody coordination:</b> The duration and pitch heads are interlinked, so the melody moves in step with the metre. This also allows a deterministic algorithm to transfer cadences between metres!</li>
       <li><b>Programmable tunes:</b> Supports several traditional tunes for each metre and enables the prescription of entirely new tunes without reference audio, using musical notation.</li>
-      <li><b>Real-time CPU inference:</b> A lightweight architecture of just 24 million parameters, requiring no GPU for real-time synthesis.</li>
       <li><b>Vedic accent:</b> Renders <i>svara</i>s (<i>udātta</i>, <i>anudātta</i>, <i>svarita</i>) in the Taittirīya and Śākala styles, and a strict metrical one (no <i>dīrghasvarita</i>s or velar <i>anusvāra</i>).</li>
       <li><b>Tune Lab:</b> <a href="tune.html">Sing or write a tune</a>, then hear any other verse in the same metre chanted to it.</li>
+      <li><b>Real-time CPU inference:</b> A lightweight architecture of just 24 million parameters, requiring no GPU for real-time synthesis.</li>
     </ul>
     <h2>How Piṅgala was trained</h2>
-    <p>Piṅgala learned from about 320 minutes of Vāgdhenu's released chant recordings, supplemented by about 170 minutes of our own, recorded to cover pronunciations those lacked, such as <i>hm</i> and the <i>visarga</i>. Its phonetic representation is feature-aware, so reasonable control over pronunciation is possible. It uses a different, much smaller backbone, initialised from an openly licensed Kannada speech model, and a different vocoder.</p>
+    <p>Piṅgala learned from about 320 minutes of Vāgdhenu's released chant recordings, supplemented by about 170 minutes of our own, recorded to cover pronunciations those lacked, such as <i>hm</i>, voiced <i>h</i> and the <i>visarga</i> without echo. Its phonetic representation is feature-aware, so reasonable control over pronunciation is possible. It uses a different, much smaller backbone, initialised from an openly licensed Kannada speech model, and a different vocoder.</p>
     <h2>How Piṅgala differs from prior work</h2>
     <h3>Text-to-Tuneful-Speech Synthesis of Sanskrit Verse <span class="yr">(2010 CE)</span></h3>
     <p><a href="https://arxiv.org/abs/1409.4169" target="_blank" rel="noopener">Rama and Lakshmanan</a> proposed metre-aware Sanskrit verse synthesis by concatenating prerecorded speech units and adjusting their pitch and duration. This was, in spirit, a pre-neural form of the syllabic half of Piṅgala's duration–pitch coordination. Piṅgala independently arrived at a more general model that also covers moraic metres.</p>
