@@ -1,0 +1,13 @@
+# rendered audio: made locally (tools/render_examples.py); only the public examples are committed
+audio/*
+!audio/examples/
+audio/examples/*
+!audio/examples/*.mp3
+!audio/examples/examples.json
+audio/examples/adityaya.mp3
+
+# local only, not published yet (your calls): the Chandaḥsūtra pages; Vedic examples
+chandas.html
+js/chandas.js
+css/chandas.css
+audio/examples/examples_local.json

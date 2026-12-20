@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Piṅgala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Noto+Serif+Kannada&family=Noto+Serif+Telugu&family=Noto+Serif+Malayalam&family=Noto+Serif+Bengali&family=Noto+Serif+Gujarati&family=Noto+Serif+Tamil&family=Noto+Serif+Gurmukhi&family=Noto+Serif+Oriya&family=Noto+Serif+Grantha&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <nav>
+    <a class="brand" href="./">Project Piṅgala</a>
+    <span class="links"><a href="./" class="on">Chant</a><a href="tune.html">Tune Lab</a><a href="about.html">About</a><a href="acknowledgements.html">Acknowledgements</a><span class="bar"></span></span>
+  </nav>
+
+  <main>
+    <h1 class="title">Project Piṅgala</h1>
+    <p class="intro">A meter-aware text-to-verse synthesizer with strict prosody and tune control.</p>
+    <p class="prompt">Try it out for yourself, type a verse in any script.
+      <span class="split" id="split"><button id="random" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/>
+          <path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg><span>random</span></button><button id="pool_btn" type="button" aria-label="all verses" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span id="pool" class="pool" hidden></span></span></p>
+    <textarea id="verse" rows="2" spellcheck="false" autofocus
+              placeholder="मा निषाद प्रतिष्ठां त्वमगमः शाश्वतीः समाः।&#10;यत्क्रौञ्चमिथुनादेकमवधीः काममोहितम्॥">मा निषाद प्रतिष्ठां त्वमगमः शाश्वतीः समाः।
+यत्क्रौञ्चमिथुनादेकमवधीः काममोहितम्॥</textarea>
+    <p id="count" aria-live="polite"></p>
+    <div class="script">
+      <button id="more" aria-expanded="false">Advanced options</button>
+      <select id="script" aria-label="Script"><option value="">Auto Detect</option></select>
+    </div>
+    <div id="advanced" class="closed">
+      <div class="row">
+        <span class="segs"><button class="pill seg on" data-mode="ardha">अर्धशः</button><button class="pill seg" data-mode="pada">पादशः</button></span>
+        <p id="pada_note" class="note" hidden>Automatically detected <i>pāda</i> splits may not always be correct.</p>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="switch_hm"><span class="track"></span><span>ब्रह्म → ब्रम्ह</span></label>
+        <label class="toggle"><input type="checkbox" id="echo_visarga"><span class="track"></span><span>रामः → रामः<sup>अ</sup></span></label>
+        <label class="toggle"><input type="checkbox" id="flat"><span class="track"></span><span>निष्कम्पः</span></label>
+        <label class="toggle"><input type="checkbox" id="strict_matra" checked><span class="track"></span><span>यथामात्रम्</span></label>
+      </div>
+      <div class="row tempo">
+        <input type="range" id="speed" min="0.8" max="2" step="0.1" value="1.4"><output id="speed_out">×१.४</output>
+      </div>
+    </div>
+
+    <div id="scan" class="hidden">
+      <div id="metre"></div>
+      <div id="lines"></div>
+      <p id="trad_caption" hidden>The following chanting traditions are supported:</p>
+      <p id="tunes_caption" hidden>The following tunes are supported for <span id="tunes_for"></span>:</p>
+      <div id="tunes"></div>
+      <div class="actions">
+        <button id="download" aria-label="Download" title="download" class="gone"><svg viewBox="0 0 24 24"><path d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg></button>
+        <button id="chant" aria-label="Chant"><span class="play"></span></button>
+        <button id="replay" aria-label="Replay" class="gone"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+      </div>
+      <audio id="player"></audio>
+    </div>
+    <section id="examples" class="examples" hidden><p class="ex-head">... or listen to one of our rendered examples</p></section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+  <dialog id="vedic_ack" aria-labelledby="vedic_ack_h">
+    <h2 id="vedic_ack_h">Before you play</h2>
+    <p>The svara player is primarily meant for rendering classical verses or sentences with accent. The author advises against using these renders for learning Vedic chanting. There may still be unfixed bugs in pronunciation under certain contexts - render Vedic verses at your own discretion.</p>
+    <p class="left" id="vedic_left"></p>
+    <form method="dialog" class="acts">
+      <button value="no">Cancel</button>
+      <button value="yes" id="vedic_yes" class="on">I understand, play</button>
+    </form>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/verses.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/examples.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Piṅgala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Noto+Serif+Kannada&family=Noto+Serif+Telugu&family=Noto+Serif+Malayalam&family=Noto+Serif+Bengali&family=Noto+Serif+Gujarati&family=Noto+Serif+Tamil&family=Noto+Serif+Gurmukhi&family=Noto+Serif+Oriya&family=Noto+Serif+Grantha&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="./">Project Piṅgala</a>
+    <span class="links"><a href="./">Chant</a><a href="tune.html">Tune Lab</a><a href="about.html" class="on">About</a><a href="acknowledgements.html">Acknowledgements</a><span class="bar"></span></span>
+  </nav>
+  <main class="about">
+    <h1>About</h1>
+    <h2>What is Project Piṅgala?</h2>
+    <p class="lead">Piṅgala is the first (to our knowledge) neural Indic text-to-verse synthesizer with explicit articulatory, metrical and melodic control.</p>
+    <ul class="features">
+      <li><b>Metre awareness:</b> Native support for both <i>varṇavṛtta</i>s (syllabic metres) and <i>mātrājāti</i>s (moraic metres) with a unified prosodic model.</li>
+      <li><b>Articulatory precision:</b> Explicit <i>Śikṣā</i>-based phoneme modelling enables fine-grained control over pronunciation.</li>
+      <li><b>Complete prosody control:</b> A dedicated duration head gives precise control over metrical rhythm, including <i>yati</i>s (caesurae).</li>
+      <li><b>Rhythm–melody coordination:</b> The duration and pitch heads are interlinked, so the melody moves in step with the metre. This also allows a deterministic algorithm to transfer cadences between meters!</li>
+      <li><b>Programmable tunes:</b> Supports several traditional tunes for each metre and enables the prescription of entirely new tunes without reference audio, using musical notation.</li>
+      <li><b>Real-time CPU inference:</b> A lightweight architecture of just 24 million parameters, requiring no GPU for real-time synthesis.</li>
+    </ul>
+    <h2>How Piṅgala differs from prior work</h2>
+    <h3>Text-to-Tuneful-Speech Synthesis of Sanskrit Verse <span class="yr">(2010 CE)</span></h3>
+    <p><a href="https://arxiv.org/abs/1409.4169" target="_blank" rel="noopener">Rama and Lakshmanan</a> proposed metre-aware Sanskrit verse synthesis by concatenating prerecorded speech units and adjusting their pitch and duration. This was, in spirit, a pre-neural form of the syllabic half of Piṅgala's duration–pitch coordination. Piṅgala independently arrived at a more general model that also covers moraic metres.</p>
+    <h3>PoeticTTS <span class="yr">(2022 CE)</span></h3>
+    <p><a href="https://www.isca-archive.org/interspeech_2022/koch22_interspeech.html" target="_blank" rel="noopener">PoeticTTS</a> enables fine-grained prosodic manipulation of German poetry recitation. Unlike Piṅgala, it does not explicitly model metrical structures or provide metre-relative tune prescription.</p>
+    <h3>Intoner <span class="yr">(2025 CE)</span></h3>
+    <p><a href="https://www.ijcai.org/proceedings/2025/1139" target="_blank" rel="noopener">Intoner</a> incorporates phonological and poetic features alongside dedicated pitch and duration predictors for Chinese poetry recitation. However, it does not demonstrate explicit articulatory phoneme modelling or user-defined recitation tunes.</p>
+    <h3>Vāgdhenu <span class="yr">(2026 CE)</span></h3>
+    <p><a href="https://arxiv.org/abs/2608.26146" target="_blank" rel="noopener">Vāgdhenu</a> chants Sanskrit verse with a 337-million-parameter IndicF5 flow-matching backbone. It is metre-aware indirectly: it detects the metre and picks a reference recording in the same metre, from which rhythm and melody are conditioned implicitly. Its paper identifies this as a limit of the architecture: <q>a text-side prosody conditioner is architecturally inert, because the model recovers pitch from the context mel and the embedding gets no gradient; the reference clip and a voice-steering retrain are the only working prosody levers.</q> Piṅgala solves exactly this. Its duration and pitch heads are explicit and conditioned on the metre, so rhythm and melody can be prescribed directly, including entirely new tunes with no reference audio, and it synthesises in real time on a CPU with just 24 million parameters. Piṅgala also owes Vāgdhenu a debt: part of its training data is Vāgdhenu's released chant recordings.</p>
+    <h3>ŚlokaDhārā <span class="yr">(2026 CE)</span></h3>
+    <p><a href="https://arxiv.org/abs/2610.26929" target="_blank" rel="noopener">ŚlokaDhārā</a> is an analysis rather than a synthesis system. It describes a 43-hour multi-speaker Sanskrit recitation corpus and benchmarks existing multilingual TTS models on it, measuring how much metre they pick up through <i>laghu</i>–<i>guru</i> syllable durations. As of December 2026, the corpus, code and models have not been released; only a page of generated samples is public. Piṅgala, by contrast, models and controls metrical timing and melody explicitly.</p>
+    <h3>Alpa Svara <span class="yr">(2026 CE)</span></h3>
+    <p><a href="https://alpa.blog/svara/" target="_blank" rel="noopener">Alpa Svara</a> is a Sanskrit singing studio that runs entirely in the browser. Code generates the voice's source, pulses and noise, while five small neural networks, 5.83 MB together, predict phone durations, pitch movement and the filter that shapes the sound. Its melodies are seven editable arrangements based on <i>rāga</i>s, with the notes fitted to the words of a verse. Explicit conditioning on the metre, moraic weight and Vedic accent are not found in its public reports. Piṅgala instead prescribes duration and pitch based on the metre, syllabic or moraic, so a tune is written relative to the metre and carries to any verse in it, or to any another (related) metre.</p>
+    <h3>At a glance</h3>
+    <div class="glance"><table>
+      <thead><tr><th>Feature</th><th>PoeticTTS (German)</th><th>Intoner (Chinese)</th><th>Vāgdhenu</th><th>ŚlokaDhārā</th><th>Alpa Svara</th><th>Project Piṅgala</th></tr></thead>
+      <tbody>
+        <tr><th>Metre-conditioned model</th><td>—</td><td>✓</td><td>Indirect</td><td>—</td><td>Indirect</td><td>✓</td></tr>
+        <tr><th>Explicit duration and pitch</th><td>✓</td><td>✓</td><td>—</td><td>—</td><td>Pitch</td><td>✓</td></tr>
+        <tr><th>Metre-guided cadences</th><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+        <tr><th>Syllable-, mora-, & caesura- aware</th><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+        <tr><th><i>Śikṣā</i>-based phonemes</th><td>Generic</td><td>—</td><td>—</td><td>—</td><td>Generic</td><td>✓</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note-sm"><i>— indicates a capability not demonstrated in the published work.</i></p>
+    <p>Piṅgala unifies these capabilities within a single lightweight neural architecture, making pronunciation, rhythm and melody explicitly programmable rather than merely reproducible.</p>
+    <!-- <h2 class="story">Our Story</h2>
+    <p>Project Piṅgala began one fateful evening in 2022 CE, in CRC 201 at IIT Madras, where I sat waiting for my mandatory arts class. Vinayak Gupta, a close school friend, happened to be there too. He was a strategist in the Analytics Club (now the AI Club) and was about to take charge of a Student Innovation Project: a project the club takes on, but one proposed by students from outside it. We began brainstorming, mainly to while away the time.</p>
+    <p>Conversations with Prof. Aditya Kolachana and Prof. K. Ramasubramanian gave us ideas, text-to-speech among them. And text-to-speech for Sanskrit, I thought, had to be for verse; otherwise it would make little sense. The best part: My audacious proposal was accepted, though we had no data at all, and I personally knew absolutely nothing about machine learning (and still don't, to be honest).</p>
+    <p>We assembled a team, and four or five of us worked on Project Piṅgala through 2022 CE. We gathered <i>Rāmāyaṇa</i> recordings from the Internet Archive, trained Tacotron on them, and were genuinely thrilled to hear half-decent <i>anuṣṭubh</i> verses sung to tune by a machine. Training was slow and we couldn't iterate much, but that first version taught us lessons that proved important in hindsight. The main battle was data sparsity, and the answer had to be principled: use the structure of the language and its verse to constrain what the machine must learn. Our experiments showed early signs that this worked.</p>
+    <p>After the club's term ended, we took it to IIT Bombay under Prof. Ramasubramanian and continued for a while. Then we all got busy, and it lay dormant, as many of my side quests do. Vāgdhenu's release revived my interest, but not my free time. Five months later I finally had some, and realised the tools had become far stronger: with Claude, I could try much more, much faster. Over about twenty days on my laptop's RTX3050, I managed what I could.</p>
+    <p class="closer">This is the result.</p> -->
+    <p>P.S.: This is only a proof of concept, and the model will keep improving (that's also why I haven't published the code or written a techincal report yet - it's quite messy and will eat time I can otherwise spend improving the model, and thinking about organizing it for publication gives me a headache). Some of the tunes may sound off for now, mainly because I'm not a great singer. But I'm a decent engineer, so I'm working my way around that, tweaking things until the machine makes a singer of me. <a href="feedback.html">Bug reports, feature requests, and tune contributions</a> are highly appreciated and solicited.</p>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>

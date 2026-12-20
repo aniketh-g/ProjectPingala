@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Piṅgala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=Noto+Serif+Kannada&family=Noto+Serif+Telugu&family=Noto+Serif+Malayalam&family=Noto+Serif+Bengali&family=Noto+Serif+Gujarati&family=Noto+Serif+Tamil&family=Noto+Serif+Gurmukhi&family=Noto+Serif+Oriya&family=Noto+Serif+Grantha&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="lab">
+  <nav>
+    <a class="brand" href="./">Project Piṅgala</a>
+    <span class="links"><a href="./">Chant</a><a href="tune.html" class="on">Tune Lab</a><a href="about.html">About</a><a href="acknowledgements.html">Acknowledgements</a><span class="bar"></span></span>
+  </nav>
+
+  <main>
+    <h1 class="title lab-title">Make your own tune!</h1>
+
+    <ol id="lab_steps">
+      <li><button data-step="1"><span class="n">१</span>Your tune</button></li>
+      <li><button data-step="2"><span class="n">२</span>Your verse</button></li>
+      <li><button data-step="3"><span class="n">३</span>Listen</button></li>
+    </ol>
+
+    <!-- ① your tune: sung, or composed -->
+    <section id="step1" class="step">
+      <p class="lab-intro">Put any Sanskrit verse to a tune you love.<br>
+        Sing a verse you know in that tune, or write the tune in <i>svara</i>s; then give us another verse, and hear Piṅgala chant it in your tune.</p>
+      <div class="lab-start">
+        <div class="way way-sing">
+          <p class="way-title">Sing a tune</p>
+          <div class="metre-row">
+            <button id="sing_mic" class="icon" title="sing" aria-label="sing">
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+            <button id="sing_privacy" class="icon small" title="sharing" aria-label="sharing">
+              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button>
+          </div>
+          <canvas id="sing_level" hidden></canvas>
+          <p id="sing_status" hidden></p>
+        </div>
+        <p class="way-or">or</p>
+        <div class="way way-write">
+          <p class="way-title">Write the tune in Carnatic / Hindustani <i>svara</i>s</p>
+          <div class="metre-row">
+            <div id="lab_metre" class="combo">
+              <input id="metre_q" aria-label="metre" autocomplete="off" spellcheck="false" role="combobox" aria-controls="metre_list" aria-expanded="false">
+              <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              <ul id="metre_list" role="listbox" hidden></ul>
+            </div>
+          </div>
+          <input id="source_in" class="line-in" placeholder="or type a verse you know, and we'll find its metre" autocomplete="off" spellcheck="false">
+          <p id="source_note" class="soft" hidden></p>
+        </div>
+      </div>
+      <div id="sing" hidden>
+        <div id="sing_live" hidden><p id="sing_metre"></p><div id="sing_lines"></div></div>
+        <div id="sing_text" hidden>
+          <textarea id="sing_transcript" rows="2" spellcheck="false" aria-label="transcript"></textarea>
+          <button id="sing_go" class="icon" title="continue" aria-label="continue">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <p id="sing_note" hidden></p>
+
+      <div id="lab_work" hidden>
+        <div id="guides">
+          <p id="tunes_caption" hidden>Start from a tune: <span id="tunes_for" hidden></span></p>
+          <div id="tunes"></div>
+          <aside id="melodies" aria-label="melodies" hidden></aside>
+          <button id="import_btn" class="linkish" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Bring a tune from another metre</button>
+          <div id="imports" hidden></div>
+        </div>
+        <div class="lab-tools">
+          <button id="lab_clear" class="icon" title="clear" aria-label="clear">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          <span class="saved-wrap"><button id="lab_save" class="icon" title="save" aria-label="save">
+            <svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
+            <span id="lab_name" class="pool namebox" hidden><input id="lab_name_in" placeholder="name (optional)" autocomplete="off" spellcheck="false"></span></span>
+          <span class="saved-wrap"><button id="lab_open" class="icon" title="saved tunes" aria-label="saved tunes" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+            <span id="lab_saved" class="pool" hidden></span></span>
+          <button id="lab_copy" class="icon" title="copy svaras" aria-label="copy svaras">
+            <svg viewBox="0 0 24 24"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></svg></button>
+          <button id="lab_paste" class="icon" title="paste svaras" aria-label="paste svaras">
+            <svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M9 5H6v16h12V5h-3"/></svg></button>
+          <button id="lab_share" class="icon" title="copy link" aria-label="copy link">
+            <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button>
+        </div>
+        <aside id="lab_svaras" aria-label="svaras"></aside>
+        <div id="lab_grid"></div>
+        <p id="sung_hint" class="soft" hidden>Edit the notes if you feel they're off</p>
+        <p class="lab-keys">S &nbsp;R1 R2 R3 &nbsp;G1 G2 G3 &nbsp;M1 M2 &nbsp;P &nbsp;D1 D2 D3 &nbsp;N1 N2 N3 &nbsp;·&nbsp; s … n3</p>
+        <div id="adv_slot1"></div>
+        <div class="step-foot">
+          <button id="hear_source" class="link">▶ hear it</button>
+          <button class="next pill on" data-to="2">Now your verse →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② your verse -->
+    <section id="step2" class="step" hidden>
+      <textarea id="verse" rows="2" spellcheck="false" placeholder="type or paste the verse to sing in this tune"></textarea>
+      <p id="fit" hidden><span class="msg"></span><span class="tag"></span></p>
+      <div id="fit_view" hidden></div>
+      <div id="suggest" hidden><p class="soft">Or try one of these:</p><div class="list"></div></div>
+      <div class="step-foot">
+        <button class="next pill on" data-to="3">Listen →</button>
+      </div>
+    </section>
+
+    <!-- ③ listen -->
+    <section id="step3" class="step" hidden>
+      <div id="listen_verse"></div>
+      <div class="actions">
+        <button id="download" aria-label="Download" title="download" class="gone"><svg viewBox="0 0 24 24"><path d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg></button>
+        <button id="chant" aria-label="Chant"><span class="play"></span></button>
+        <button id="replay" aria-label="Replay" class="gone"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+      </div>
+      <p class="submit-row"><button id="lab_submit" class="pill" hidden>Like this tune? Submit it, and we may add it to our repertoire</button></p>
+      <div class="script">
+        <select id="script" aria-label="Script"><option value="">Auto Detect</option></select>
+      </div>
+      <div id="advanced">
+        <div class="row">
+          <span class="segs"><button class="pill seg on" data-mode="ardha">अर्धशः</button><button class="pill seg" data-mode="pada">पादशः</button></span>
+          <p id="pada_note" class="note" hidden>Automatically detected <i>pāda</i> splits may not always be correct.</p>
+        </div>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="switch_hm"><span class="track"></span><span>ब्रह्म → ब्रम्ह</span></label>
+          <label class="toggle"><input type="checkbox" id="echo_visarga"><span class="track"></span><span>रामः → रामः<sup>अ</sup></span></label>
+          <label class="toggle"><input type="checkbox" id="flat"><span class="track"></span><span>निष्कम्पः</span></label>
+          <label class="toggle"><input type="checkbox" id="strict_matra" checked><span class="track"></span><span>यथामात्रम्</span></label>
+        </div>
+        <div class="row tempo">
+          <input type="range" id="speed" min="0.8" max="2" step="0.1" value="1.4"><output id="speed_out">×१.४</output>
+        </div>
+      </div>
+      <div class="step-foot">
+        <button class="next link" data-to="2">← another verse</button>
+        <button class="next link" data-to="1">another tune</button>
+      </div>
+    </section>
+
+    <dialog id="submit_name">
+      <p>Suggest a name for this tune</p>
+      <input id="submit_name_in" class="line-in" placeholder="name (optional)" autocomplete="off" spellcheck="false" maxlength="80">
+      <div class="row"><button class="pill" data-v="no">Cancel</button><button class="pill on" data-v="yes">Submit</button></div>
+    </dialog>
+    <dialog id="sing_consent">
+      <p>Share your recording to help improve Piṅgala?</p>
+      <p class="small">If you agree, we use your singing and the corrected text to train our models. Nothing else about you is stored.</p>
+      <div class="row"><button class="pill" data-v="no">Don't share</button><button class="pill on" data-v="yes">Share</button></div>
+    </dialog>
+
+    <audio id="player"></audio>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/tune.js"></script>
+  <script src="js/sing.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>
