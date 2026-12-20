@@ -223,8 +223,8 @@ body.home .brand { visibility: hidden; }
 .about h2:not(:first-of-type) { margin-top: 2.6rem; }
 .about h3 { margin: 1.5rem 0 .4rem; font-size: 1.12rem; font-weight: 500; color: var(--ink); }
 .about h3 .yr { color: var(--muted); font-weight: 400; }
-.about p a { color: var(--now); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s; }
-.about p a:hover { border-bottom-color: var(--now); }
+.about p a, .about li a { color: var(--now); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s; }
+.about p a:hover, .about li a:hover { border-bottom-color: var(--now); }
 .about .glance { overflow-x: auto; margin: .4rem 0 .5rem; }
 .about table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .about th, .about td { padding: .5rem .4rem; border-bottom: 1px solid var(--laghu); text-align: center; }
