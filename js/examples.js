@@ -16,7 +16,7 @@
   const next = () => {
     const it = queue && queue.shift();
     if (!it) { queue = null; if (allBtn) allBtn.classList.remove("on"); return; }
-    stop(); audio.src = `${dir}/${it.ex.id}.mp3?m=v17c-k12`; audio.currentTime = 0;
+    stop(); audio.src = `${dir}/${it.ex.id}.mp3?m=v17c-k13`; audio.currentTime = 0;
     audio.play().then(() => { playing = { card: it.card, spans: it.spans, syl: it.ex.syllables || [] }; it.card.classList.add("on"); tick(); })
       .catch(() => { queue = null; if (allBtn) allBtn.classList.remove("on"); });
   };
@@ -74,7 +74,7 @@
     return spans;
   }
 
-  const get = (f) => fetch(`${dir}/${f}?m=v17c-k12`).then((r) => r.ok ? r.json() : []).catch(() => []);
+  const get = (f) => fetch(`${dir}/${f}?m=v17c-k13`).then((r) => r.ok ? r.json() : []).catch(() => []);
   const files = dir === "audio/mangala" ? [get("mangala.json")]
     : [get("examples.json"), window.PINGALA_API === "" ? get("examples_local.json") : []];   // local-only (Vedic) examples
   Promise.all(files).then((parts) => [].concat(...parts)).then((list) => {
@@ -106,7 +106,7 @@
         if (playing && playing.card === card) { audio.pause(); return; }
         const player = document.getElementById("player");
         if (player && !player.paused) player.pause();          // the chant above stops
-        stop(); audio.src = `${dir}/${ex.id}.mp3?m=v17c-k12`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
+        stop(); audio.src = `${dir}/${ex.id}.mp3?m=v17c-k13`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
         audio.play().then(() => { playing = { card, spans, syl: ex.syllables || [] }; card.classList.add("on"); tick(); }).catch(() => {});
       });
       box.appendChild(card);
