@@ -12,7 +12,15 @@
     if (playing) { playing.card.classList.remove("on"); playing.spans.forEach((s) => s.classList.remove("now")); }
     playing = null; cancelAnimationFrame(frame);
   };
-  audio.addEventListener("ended", stop);
+  let queue = null, allBtn = null;                 // the maṅgala: one button, every verse in turn
+  const next = () => {
+    const it = queue && queue.shift();
+    if (!it) { queue = null; if (allBtn) allBtn.classList.remove("on"); return; }
+    stop(); audio.src = `${dir}/${it.ex.id}.mp3?m=v17c-k12`; audio.currentTime = 0;
+    audio.play().then(() => { playing = { card: it.card, spans: it.spans, syl: it.ex.syllables || [] }; it.card.classList.add("on"); tick(); })
+      .catch(() => { queue = null; if (allBtn) allBtn.classList.remove("on"); });
+  };
+  audio.addEventListener("ended", () => { stop(); if (queue) next(); });
   audio.addEventListener("pause", stop);
   const tick = () => {
     if (!playing) return;
@@ -66,12 +74,13 @@
     return spans;
   }
 
-  const get = (f) => fetch(`${dir}/${f}?m=v17c-k11`).then((r) => r.ok ? r.json() : []).catch(() => []);
+  const get = (f) => fetch(`${dir}/${f}?m=v17c-k12`).then((r) => r.ok ? r.json() : []).catch(() => []);
   const files = dir === "audio/mangala" ? [get("mangala.json")]
     : [get("examples.json"), window.PINGALA_API === "" ? get("examples_local.json") : []];   // local-only (Vedic) examples
   Promise.all(files).then((parts) => [].concat(...parts)).then((list) => {
     if (!list.length) return;
     if (dir === "audio/mangala") box.replaceChildren();          // the verses as written, until now: played from here on
+    const items = [];
     for (const ex of list) {
       if (ex.head) { const h = document.createElement("p"); h.className = "who"; h.textContent = ex.head; box.appendChild(h); }
       const card = document.createElement("article");
@@ -91,15 +100,26 @@
       const spans = verse(ex, text);
       const body = document.createElement("div");
       body.append(meta, text);
-      card.append(btn, body);
+      card.append(...(dir === "audio/mangala" ? [] : [btn]), body);
+      items.push({ card, spans, ex });
       btn.addEventListener("click", () => {
         if (playing && playing.card === card) { audio.pause(); return; }
         const player = document.getElementById("player");
         if (player && !player.paused) player.pause();          // the chant above stops
-        stop(); audio.src = `${dir}/${ex.id}.mp3?m=v17c-k11`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
+        stop(); audio.src = `${dir}/${ex.id}.mp3?m=v17c-k12`; audio.currentTime = 0;   // ?m: the model, so a new render is fetched, not a cached one
         audio.play().then(() => { playing = { card, spans, syl: ex.syllables || [] }; card.classList.add("on"); tick(); }).catch(() => {});
       });
       box.appendChild(card);
+    }
+    if (dir === "audio/mangala") {
+      allBtn = document.createElement("button");
+      allBtn.className = "ex-play all"; allBtn.type = "button"; allBtn.setAttribute("aria-label", "Play");
+      allBtn.innerHTML = '<span class="tri"></span>';
+      allBtn.addEventListener("click", () => {
+        if (queue) { queue = null; audio.pause(); allBtn.classList.remove("on"); return; }
+        queue = items.slice(); allBtn.classList.add("on"); next();
+      });
+      box.appendChild(allBtn);
     }
     box.hidden = false;
   }).catch(() => {});

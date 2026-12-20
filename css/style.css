@@ -689,5 +689,11 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 .about .mangala { text-align: center; margin: .4rem auto 2.6rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); max-width: 40rem; }
 .about .mangala p { font-family: var(--deva); font-size: 1.18rem; line-height: 1.85; margin: 0 0 1.4rem; color: var(--ink); }
 .about .mangala p.who { font-size: .95rem; color: var(--muted); margin: .4rem 0 .6rem; letter-spacing: .02em; }
+.about .mangala { position: relative; }
 .about .mangala .ex { justify-content: center; align-items: center; margin: 0 0 1.1rem; }
+.about .mangala .ex-play.all { position: absolute; right: 0; bottom: 2.25rem; margin: 0; }
+.about .mangala .ex-play.all.on { background: var(--now); border-color: var(--now); }
+.about .mangala .ex-play.all.on .tri { border: none; width: .62rem; height: .7rem; margin: 0;
+  background: linear-gradient(to right, var(--bg) 0 35%, transparent 35% 65%, var(--bg) 65%); }
 .about .mangala .ex-text { font-size: 1.18rem; line-height: 1.85; text-align: left; margin: 0; }
+@media (max-width: 600px) { .about .mangala .ex-play.all { position: static; margin: .2rem 0 0 auto; } }   /* phones: no room beside the line */
