@@ -698,3 +698,4 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 .about .mangala .ex-text { font-size: 1.18rem; line-height: 1.85; text-align: left; margin: 0; }
 @media (max-width: 600px) { .about .mangala .ex-play.all { position: static; margin: .2rem 0 0 auto; } }   /* phones: no room beside the line */
 .thanks h3 { margin: 1.1rem 0 .3rem; font-size: .95rem; font-weight: 400; font-style: italic; color: var(--muted); }
+.thanks .note { margin: 0 0 .6rem; color: var(--muted); font-size: .95rem; line-height: 1.6; }
