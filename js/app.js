@@ -264,7 +264,8 @@ async function follow(job, ctx, k) {                        // a streamed render
     while (wavs.length) {                                  // in order, each as soon as it is in
       const { p, buf } = await wavs.shift();
       if (live !== me) return finish();                    // stopped meanwhile: let the render finish quietly
-      if (me.t0 == null) { me.t0 = ctx.currentTime + 0.12; $("chant").classList.add("playing"); }
+      if (me.t0 == null) { me.t0 = ctx.currentTime + 0.9; $("chant").classList.add("playing"); }   // ~1 s in hand: the
+                                                           // server sings about as fast as it plays (pieces up to 0.4 s late)
       const late = ctx.currentTime + 0.05 - (me.t0 + p.start);
       if (late > 0) me.t0 += late;                         // came late: the chant waits for it (earlier pieces have ended)
       const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
