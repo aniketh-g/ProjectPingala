@@ -407,6 +407,7 @@ body.lab #tunes_caption { margin-top: 1.4rem; }
 }
 @media (max-width: 1180px) {                                  /* no room at the side: above the grid, groups in a row */
   #lab_svaras { position: static; transform: none; flex-direction: row; flex-wrap: wrap; justify-content: center;
+    justify-content: safe center;                              /* wider than the phone: from the left, all reachable */
     gap: .4rem .5rem; border-left: none; padding: 0; margin: 0 0 1.1rem; width: 100%; max-width: 40rem; }
   .sv-group { flex-direction: row; align-items: center; }
   .sv-kids { flex-direction: row; margin-left: .1rem; padding-left: .3rem; }
