@@ -12,6 +12,7 @@ function refreshReplay() {                       // replay only while the text a
   const ok = rendered && rendered.key === key();
   $("replay").classList.toggle("gone", !ok); $("download").classList.toggle("gone", !ok);
   if (!ok && rendered) { $("player").pause(); timeline = []; }
+  if (live && live.key !== key()) { stopLive(); timeline = []; }   // the text or tune changed while streaming
 }
 
 async function call(path, body) {
@@ -167,9 +168,10 @@ async function scan() {
     $("tunes_for").textContent = r.metre ? r.metre_name : "";
     $("tunes_caption").hidden = !r.metre || r.vedic;
     $("trad_caption").hidden = !r.vedic;
-    drawLines(r.padas);
+    cellsNow = drawLines(r.padas);
     defaultTune = r.default_tune || "māntrika";
-    drawTunes(r.metre || r.vedic ? r.tunes || [] : []);   // accent marks: the chanting traditions instead of tunes
+    drawTunes(r.metre || r.vedic ? r.tunes || [] : (r.tunes || []).filter((t) => t === "sutra"));   // accent marks: the
+                                                           // chanting traditions instead of tunes; no metre: a sūtra
     refreshReplay();
     if (rendered && rendered.key === key()) attach(rendered.lines);
     $("scan").classList.remove("hidden");
@@ -211,38 +213,93 @@ grow();
 document.fonts.ready.then(grow); addEventListener("resize", grow);   // the verse's height once its font is in, and on rotation
 
 let stopAt = null;                                         // playing one syllable: pause here
-async function ensureRendered() {                           // -> true once the player holds a render of what's on screen
-  if (rendered && rendered.key === key()) return true;
+let cellsNow = [];                                         // the syllables on screen, per line (drawLines)
+let live = null;                                           // a streamed render playing: {ctx, t0, end, done, srcs}
+const liveTime = () => live && live.t0 != null ? live.ctx.currentTime - live.t0 : null;
+function stopLive() {
+  if (!live) return;
+  for (const x of live.srcs) { try { x.stop(); } catch (e) {} }
+  live.ctx.close().catch(() => {}); live = null; $("chant").classList.remove("playing", "paused");
+}
+
+async function ensureRendered(stream) {                     // -> true once the player holds a render of what's on screen;
+  if (rendered && rendered.key === key()) return true;      // stream (an AudioContext): the pieces played as they come
   if (!scanned || $("chant").classList.contains("busy")) return false;
   if (/[\u0951\u0952\u1CDA]/.test(lines().join("")) && !(await vedicAck())) return false;   // any accent mark (॑ ॒ ᳚,
                                                            // the server's ACCENTS): the notice, Vedic or not
   $("chant").classList.add("busy");
+  const k = key();
   try {
     let r;
     for (let wait = 2000; ; wait *= 1.5) {                  // busy (503): wait and try again, up to ~1 min
-      try { r = await call("/api/render", { lines: lines(), tune, ...opts }); break; }
+      try { r = await call("/api/render", { lines: lines(), tune, ...opts, ...(stream ? { stream: true } : {}) }); break; }
       catch (e) { if (e.status !== 503 || wait > 20000) throw e; await new Promise((ok) => setTimeout(ok, wait)); }
     }
+    if (r.job) r = await follow(r.job, stream, k);         // streamed (a cached render comes whole)
+    else if (stream) stream.close().catch(() => {});
     $("player").src = API + r.audio;
-    rendered = { key: key(), lines: r.lines };
+    rendered = { key: k, lines: r.lines };
     attach(r.lines);
     refreshReplay();
     return true;
-  } catch (e) { $("chant").classList.add("failed"); setTimeout(() => $("chant").classList.remove("failed"), 1200); return false; }
+  } catch (e) { stopLive(); $("chant").classList.add("failed"); setTimeout(() => $("chant").classList.remove("failed"), 1200); return false; }
   finally { $("chant").classList.remove("busy"); }
+}
+
+async function follow(job, ctx, k) {                        // a streamed render: each piece scheduled at its place in the
+  const me = live = { ctx, t0: null, end: 0, done: false, srcs: [], key: k };   // verse, lit by the audio clock
+  timeline = [];
+  let have = 0, lh = 0;
+  const wavs = [];
+  for (;;) {
+    const q = await call(`/api/render_job/${job}?have=${have}&lines_have=${lh}`);
+    if (q.error) throw new Error(q.error);
+    for (const l of q.lines) {                             // a line's times, before its sound
+      (l.syllables || []).forEach((s, si) => { const el = (cellsNow[l.li] || [])[si];
+        if (el && s.start != null && key() === k) timeline.push({ el, start: s.start, end: s.end }); });
+    }
+    lh += q.lines.length;
+    for (const p of q.pieces) wavs.push(fetch(API + p.audio).then((x) => x.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((buf) => ({ p, buf })));
+    have += q.pieces.length;
+    while (wavs.length) {                                  // in order, each as soon as it is in
+      const { p, buf } = await wavs.shift();
+      if (live !== me) return finish();                    // stopped meanwhile: let the render finish quietly
+      if (me.t0 == null) { me.t0 = ctx.currentTime + 0.12; $("chant").classList.add("playing"); }
+      const late = ctx.currentTime + 0.05 - (me.t0 + p.start);
+      if (late > 0) me.t0 += late;                         // came late: the chant waits for it (earlier pieces have ended)
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+      src.start(me.t0 + p.start); me.srcs.push(src); me.end = Math.max(me.end, p.start + buf.duration);
+    }
+    if (q.done) { me.done = true; return q.result; }
+  }
+  async function finish() {                                // the rest of the job, without playing it
+    for (;;) { const q = await call(`/api/render_job/${job}?have=${have}&lines_have=${lh}`); have += q.pieces.length; lh += q.lines.length;
+               if (q.error) throw new Error(q.error); if (q.done) return q.result; }
+  }
 }
 
 $("chant").onclick = async () => {
   const p = $("player");
   stopAt = null;
+  if (live) {                                               // a streamed render playing: ⏸ / ▶ on its clock
+    const go = live.ctx.state !== "running";
+    go ? live.ctx.resume() : live.ctx.suspend();
+    $("chant").classList.toggle("playing", go); $("chant").classList.toggle("paused", !go);
+    return;
+  }
   if (!p.paused) { p.pause(); return; }                     // ⏸
   if (rendered && rendered.key === key() && p.currentTime > 0 && !p.ended) { p.play(); return; }   // resume
-  if (await ensureRendered()) { p.currentTime = 0; p.play(); }
+  if (rendered && rendered.key === key()) { p.currentTime = 0; p.play(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  if (AC) { try { ctx = new AC(); ctx.resume(); } catch (e) { ctx = null; } }   // made in the click: allowed to sound
+  if (await ensureRendered(ctx) && !live) { p.currentTime = 0; p.play(); }   // not streamed (cached, no Web Audio)
 };
 
 $("lines").addEventListener("click", async (e) => {         // a syllable: play just it (rendering first if needed)
   const el = e.target.closest(".syl");
   if (!el) return;
+  if (live && live.done) stopLive();                        // the whole render is in: the player takes over
   const at = [...$("lines").querySelectorAll(".syl")].indexOf(el);
   if (!(await ensureRendered())) return;
   const now = $("lines").querySelectorAll(".syl")[at], s = timeline.find((x) => x.el === now);
@@ -252,7 +309,7 @@ $("lines").addEventListener("click", async (e) => {         // a syllable: play 
 });
 
 function attach(rlines) {
-  const cells = drawLines(rlines);
+  const cells = cellsNow = drawLines(rlines);
   timeline = rlines.flatMap((l, li) => l.syllables.map((s, si) => ({ el: cells[li][si], start: s.start, end: s.end,
                                                                      moves: s.kampa_moves })));   // a kampa's R1 / n2 in time
 }
@@ -288,17 +345,19 @@ async function download() {                       // the render as a file (fetch
   } catch (e) {}
 }
 $("download").onclick = download;
-$("replay").onclick = () => { const p = $("player"); stopAt = null; p.currentTime = 0; p.play(); };
+$("replay").onclick = () => { stopLive(); const p = $("player"); stopAt = null; p.currentTime = 0; p.play(); };
 $("player").addEventListener("userseek", () => { stopAt = null; });
 
 $("player").onplay = () => $("chant").classList.add("playing");
 $("player").onended = $("player").onpause = () => $("chant").classList.remove("playing");
 
 (function tick() {
-  const t = $("player").currentTime, live = !$("player").paused;
-  if (live && stopAt != null && t >= stopAt) { $("player").pause(); stopAt = null; }
+  if (live && live.done && liveTime() != null && liveTime() > live.end + 0.1) stopLive();   // a streamed render: over
+  const lt = liveTime(), t = lt != null ? lt : $("player").currentTime;
+  const going = lt != null ? live.ctx.state === "running" : !$("player").paused;
+  if (lt == null && going && stopAt != null && t >= stopAt) { $("player").pause(); stopAt = null; }
   for (const s of timeline) {
-    const on = live && s.start != null && t >= s.start && t < s.end;
+    const on = going && s.start != null && t >= s.start && t < s.end;
     s.el.classList.toggle("now", on);
     if (s.moves) {                                  // a kampa: up on R1, down on n2, as each is sung
       let m = ""; if (on) for (const [at, dir] of s.moves) if (t >= at) m = dir;

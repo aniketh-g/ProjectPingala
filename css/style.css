@@ -125,6 +125,9 @@ textarea::placeholder { color: #cfc6b8; }
 #chant.playing { background: var(--ink); }
 #chant.playing .play { width: 1.05rem; height: 1.3rem; margin: 0; border: none; border-left: .36rem solid #fff;
   border-right: .36rem solid #fff; box-sizing: border-box; }          /* playing: ▶ is ⏸ */
+#chant.busy.playing .play { border-radius: 0; animation: none; }      /* streaming: ⏸ while the rest renders */
+#chant.busy.paused .play { width: 0; height: 0; margin-left: .3rem; border: solid transparent; border-width: .7rem 0 .7rem 1.1rem;
+  border-left-color: #fff; border-radius: 0; animation: none; box-sizing: content-box; }   /* paused mid-stream: ▶ */
 .seekbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .9rem;
   padding: .55rem max(1.2rem, calc(50% - 26rem)); background: var(--bg); border-top: 1px solid var(--laghu);
   transform: translateY(100%); transition: transform .25s; }
