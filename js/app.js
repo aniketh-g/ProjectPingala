@@ -188,14 +188,14 @@ $("verse").addEventListener("input", (e) => {                   // typing or pas
 count();
 
 const vedicOk = new Set();                                 // Vedic verses acknowledged in this visit (the notice: once
-async function vedicAck() {                                // per verse; 5 new verses a day, counted by the server)
+async function vedicAck() {                                // per verse; 10 different verses a day, counted by the server)
   const v = lines().join("\n");
   if (vedicOk.has(v)) return true;
-  let left = null, per = 5;
+  let left = null, per = 10;
   try { const r = await call("/api/vedic_left"); left = r.left; per = r.per_day; } catch (e) {}   // left null: not counted
   const d = $("vedic_ack");
-  $("vedic_left").textContent = left === 0 ? `You have played today's ${per} Vedic verses. Please come back tomorrow.`
-    : `Vedic verses: ${per} a day` + (left === null ? "." : `, ${left} left today.`);
+  $("vedic_left").textContent = left === 0 ? `You have played today's ${per} different Vedic verses. Please come back tomorrow.`
+    : `Vedic verses: up to ${per} different verses a day` + (left === null ? "." : `, ${left} left today.`);
   $("vedic_yes").hidden = left === 0;
   d.returnValue = "";
   d.showModal();
