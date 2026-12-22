@@ -85,6 +85,13 @@
     if (today) {
       box.append(el("p", "fb-meta", `Today's tunes: ${tally(today.tops.tunes)}`), el("p", "fb-meta", `Today's metres: ${tally(today.tops.metres)}`));
     }
+    const vs = Object.entries((today && today.tops.verses) || {}).sort((a, b) => b[1] - a[1]);
+    if (vs.length) {                                       // today's verses, most chanted first (a replay counts too)
+      const det = el("details", "fb-usage-verses"), list = el("ol");
+      det.append(el("summary", null, `Today's verses (${vs.length})`));
+      for (const [v, n] of vs) { const li = el("li"); li.append(el("span", "fb-usage-verse", v), el("span", "fb-meta", ` ×${n}`)); list.append(li); }
+      det.append(list); box.append(det);
+    }
     box.append(el("p", "fb-meta fb-usage-note", `Days in ${d.tz}, from ${d.since}. Visitors are distinct addresses a day, hashed and never stored, and may run a little high after a server restart.`));
     $("fb_usage").hidden = false;
   }

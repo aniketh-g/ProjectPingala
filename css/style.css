@@ -669,6 +669,11 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 .feedback .fb-usage-table td:first-child { color: var(--muted); padding-right: 1.5rem; }
 .feedback .fb-usage-table th:first-child, .feedback .fb-usage-table td:first-child { text-align: left; }
 .feedback .fb-usage-note { margin-top: .6rem; }
+.feedback .fb-usage-verses { margin: .6rem 0; }                                            /* admin: today's verses */
+.feedback .fb-usage-verses summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.feedback .fb-usage-verses ol { margin: .5rem 0 0; padding-left: 1.6rem; max-height: 28rem; overflow-y: auto; }
+.feedback .fb-usage-verses li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.feedback .fb-usage-verse { white-space: pre-line; font-family: var(--deva, inherit); }
 .feedback .fb-item { border-top: 1px solid var(--line); padding: .9rem 0; }
 .feedback .fb-meta { font-size: .85rem; color: var(--muted); } .feedback .fb-meta a { color: inherit; }
 .feedback .fb-text { margin: .35rem 0; white-space: pre-wrap; word-break: break-word; text-align: start; }
