@@ -52,3 +52,41 @@
   }
   A.on(load); setTimeout(load, 1500);          // signing in later, or a session already there
 })();
+
+// Signed in as an admin: the server's usage counters (counts only: no addresses are kept), a row a day, newest first.
+(() => {
+  const $ = (id) => document.getElementById(id), A = window.PingalaAuth;
+  if (!A) return;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const COLS = [["visitors", "Visitors"], ["page_loads", "Page loads"], ["chants", "Chants"], ["chants_vedic", "Vedic"],
+                ["chants_replayed", "Replays"], ["songs_sung", "Songs sung"], ["lab_tunes_fitted", "Lab tunes"],
+                ["feedback", "Feedback"], ["refused_busy", "Busy"], ["refused_too_many", "Rate-limited"]];
+  const tally = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ") || "–";
+  async function load() {
+    if (!A.token) { $("fb_usage").hidden = true; return; }
+    let d;
+    try {
+      const r = await fetch((window.PINGALA_API || "") + "/api/stats", { headers: await A.headers() });
+      if (!r.ok) { $("fb_usage").hidden = true; return; }
+      d = await r.json();
+    } catch { return; }
+    const box = $("fb_usage_body"); box.innerHTML = "";
+    const wrap = el("div", "fb-usage-wrap"), t = el("table", "fb-usage-table"), head = el("tr");   // a row a measure,
+    const fmt = (day) => new Date(day + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });   // a column a day
+    head.append(el("th"), ...d.days.map((day, i) => el("th", null, i ? fmt(day.day) : "Today")));
+    t.append(head);
+    for (const [k, name] of COLS) {
+      const tr = el("tr");
+      tr.append(el("td", null, name), ...d.days.map((day) => el("td", null, day.counts[k] || 0)));
+      t.append(tr);
+    }
+    wrap.append(t); box.append(wrap);
+    const today = d.days[0];
+    if (today) {
+      box.append(el("p", "fb-meta", `Today's tunes: ${tally(today.tops.tunes)}`), el("p", "fb-meta", `Today's metres: ${tally(today.tops.metres)}`));
+    }
+    box.append(el("p", "fb-meta fb-usage-note", `Days in ${d.tz}, from ${d.since}. Visitors are distinct addresses a day, hashed and never stored, and may run a little high after a server restart.`));
+    $("fb_usage").hidden = false;
+  }
+  A.on(load); setTimeout(load, 1500);
+})();

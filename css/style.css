@@ -661,6 +661,14 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 .feedback .fb-msg { color: #a04a3a; font-size: .92rem; } .feedback .fb-thanks { font-size: 1.1rem; }
 /* The feedback page: received (admins only) */
 .feedback .fb-inbox { max-width: 40rem; margin-top: 3rem; } .feedback .fb-inbox h2 { font-weight: 400; }
+.feedback .fb-usage-wrap { overflow-x: auto; margin: .3rem 0 .8rem; }                  /* admin: usage a day */
+.feedback .fb-usage-table { border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.feedback .fb-usage-table th { font-weight: 400; color: var(--muted); text-align: right; padding: .3rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.feedback .fb-usage-table td { text-align: right; padding: .3rem .5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.feedback .fb-usage-table td, .feedback .fb-usage-table td:last-child { color: var(--ink); font-weight: 400; }
+.feedback .fb-usage-table td:first-child { color: var(--muted); padding-right: 1.5rem; }
+.feedback .fb-usage-table th:first-child, .feedback .fb-usage-table td:first-child { text-align: left; }
+.feedback .fb-usage-note { margin-top: .6rem; }
 .feedback .fb-item { border-top: 1px solid var(--line); padding: .9rem 0; }
 .feedback .fb-meta { font-size: .85rem; color: var(--muted); } .feedback .fb-meta a { color: inherit; }
 .feedback .fb-text { margin: .35rem 0; white-space: pre-wrap; word-break: break-word; text-align: start; }
