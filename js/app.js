@@ -237,7 +237,7 @@ async function ensureRendered(stream) {                     // -> true once the 
     }
     if (r.job) r = await follow(r.job, stream, k);         // streamed (a cached render comes whole)
     else if (stream) stream.close().catch(() => {});
-    $("player").src = API + r.audio;
+    $("player").src = API + r.audio.replace(/\.wav$/, ".mp3");   // MP3 to play (4x smaller: slow connections cut out)
     rendered = { key: k, lines: r.lines };
     attach(r.lines);
     refreshReplay();
@@ -267,7 +267,8 @@ async function follow(job, ctx, k) {                        // a streamed render
       if (me.t0 == null) { me.t0 = ctx.currentTime + 0.9; $("chant").classList.add("playing"); }   // ~1 s in hand: the
                                                            // server sings about as fast as it plays (pieces up to 0.4 s late)
       const late = ctx.currentTime + 0.05 - (me.t0 + p.start);
-      if (late > 0) me.t0 += late;                         // came late: the chant waits for it (earlier pieces have ended)
+      if (late > 0) me.t0 += late + 1.0;                   // came late: the chant waits for it (earlier pieces have ended),
+                                                           // with a second more in hand, so one stall isn't followed by more
       const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
       src.start(me.t0 + p.start); me.srcs.push(src); me.end = Math.max(me.end, p.start + buf.duration);
     }
@@ -339,7 +340,7 @@ $("speed").oninput = () => { opts.speed = +$("speed").value; $("speed_out").text
 
 async function download() {                       // the render as a file (fetched: a cross-origin link can't name it)
   try {
-    const blob = await (await fetch($("player").src)).blob();
+    const blob = await (await fetch($("player").src.replace(/\.mp3$/, ".wav"))).blob();   // the download: the wav
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `pingala_${tune}.wav`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
