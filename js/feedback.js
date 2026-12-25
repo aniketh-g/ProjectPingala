@@ -142,6 +142,26 @@
       }
       det.append(list); box.append(det);
     }
+    try {                                                  // sung recordings shared with consent, newest first
+      const r = await fetch(`${STATS_API}/api/stats/sings`, { headers: await A.headers() });
+      const sings = r.ok ? (await r.json()).sings : [];
+      if (sings.length) {
+        const det = el("details", "fb-usage-verses"), list = el("ol");
+        det.append(el("summary", null, `Shared recordings (${sings.length})`));
+        for (const g of sings) {
+          const li = el("li"), row = el("div", "fb-usage-render"), b = el("button", "fb-usage-play", "▶ play");
+          b.type = "button";
+          player(b, async () => {
+            const q = await fetch(`${STATS_API}/api/stats/sing/${g.day}/${g.id}.wav`, { headers: await A.headers() });
+            if (!q.ok) throw 0; return URL.createObjectURL(await q.blob());
+          });
+          li.append(el("span", "fb-usage-verse", g.text || "(no text)"));
+          row.append(b, el("span", "fb-meta fb-usage-how", `${(g.time || "").replace("T", " ").slice(0, 16)} UTC · ${g.metre || "no metre"}${g.signed_in ? " · signed in" : ""}`));
+          li.append(row); list.append(li);
+        }
+        det.append(list); box.append(det);
+      }
+    } catch {}
     box.append(el("p", "fb-meta fb-usage-note", `Days in ${d.tz}, from ${d.since}. Visitors are distinct addresses a day, hashed and never stored, and may run a little high after a server restart.`));
     $("fb_usage").hidden = false;
   }
