@@ -129,6 +129,11 @@
       det.append(el("summary", null, `${i ? fmt(day.day) : "Today"}: verses (${vs.length})`));
       for (const [v, n] of vs) {
         const li = el("li"); li.append(el("span", "fb-usage-verse", v), el("span", "fb-meta", ` ×${n}`));
+        if (!(byVerse[v] || []).length) {                    // kept as text only (before 2026-12-25): defaults
+          const row = el("div", "fb-usage-render"), b2 = el("button", "fb-usage-play", "▶ now");
+          b2.type = "button"; b2.title = "Rendered now with the default tune and settings (what they chose wasn't kept)";
+          player(b2, now({ verse: v })); row.append(b2, el("span", "fb-meta fb-usage-how", "settings not kept: default tune")); li.append(row);
+        }
         for (const m of byVerse[v] || []) {
           const row = el("div", "fb-usage-render");
           const b1 = el("button", "fb-usage-play", "▶ heard"), b2 = el("button", "fb-usage-play", "▶ now");
