@@ -61,12 +61,14 @@
   const COLS = [["visitors", "Visitors"], ["page_loads", "Page loads"], ["chants", "Chants"], ["chants_vedic", "Vedic"],
                 ["chants_replayed", "Replays"], ["songs_sung", "Songs sung"], ["lab_tunes_fitted", "Lab tunes"],
                 ["feedback", "Feedback"], ["refused_busy", "Busy"], ["refused_too_many", "Rate-limited"]];
+  const LIVE = "https://37-187-37-85.sslip.io";              // the counters are the live server's, also on the local site
+  const STATS_API = window.PINGALA_API === "" ? LIVE : (window.PINGALA_API || LIVE);
   const tally = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ") || "–";
   async function load() {
     if (!A.token) { $("fb_usage").hidden = true; return; }
     let d;
     try {
-      const r = await fetch((window.PINGALA_API || "") + "/api/stats", { headers: await A.headers() });
+      const r = await fetch(STATS_API + "/api/stats", { headers: await A.headers() });
       if (!r.ok) { $("fb_usage").hidden = true; return; }
       d = await r.json();
     } catch { return; }
@@ -85,11 +87,59 @@
     if (today) {
       box.append(el("p", "fb-meta", `Today's tunes: ${tally(today.tops.tunes)}`), el("p", "fb-meta", `Today's metres: ${tally(today.tops.metres)}`));
     }
-    const vs = Object.entries((today && today.tops.verses) || {}).sort((a, b) => b[1] - a[1]);
-    if (vs.length) {                                       // today's verses, most chanted first (a replay counts too)
+    const RENDER_API = window.PINGALA_API || "";            // ▶ now: rendered here (the local test site: your machine)
+    const how = (m) => { const o = m.settings || m; return [o.tune || "default", o.speed ? `${o.speed}×` : "",
+      o.mode === "pada" ? "पादशः" : "", ...[["switch_hm", "hm switched"], ["echo_visarga", "visarga echo"],
+      ["taittiriya", "Taittirīya"], ["flat", "flat"]].filter(([k]) => o[k]).map(([, t]) => t),
+      o.strict_matra === false ? "no yathāmātram" : "", o.cadence ? "sūtra" : "", o.notes ? "own tune" : ""].filter(Boolean).join(" · "); };
+    let here = null;                                       // this machine's model / code, to compare with each render's
+    try { const r = await fetch(RENDER_API + "/api/fingerprint"); if (r.ok) here = await r.json(); } catch {}
+    here = here || d.now;
+    const key_ = (x) => x && x.model ? [x.model.ckpt_hash, x.model.templates, x.model.keys].join() : "";   // (the vocoder:
+    const same = (m) => !m.model ? null : key_(m) === key_(here) && m.code === here.code;            // ONNX there, torch here)
+    function player(btn, get) {                            // one audio per button: first click fetches, then play / pause
+      btn.onclick = async () => {
+        if (btn._a) { btn._a.paused ? btn._a.play() : btn._a.pause(); return; }
+        const label = btn.textContent; btn.disabled = true; btn.textContent = "…";
+        try {
+          btn._a = new Audio(await get());
+          btn._a.onplay = () => (btn.textContent = "❚❚"); btn._a.onpause = btn._a.onended = () => (btn.textContent = label);
+          await btn._a.play();
+        } catch { btn.textContent = "failed"; }
+        btn.disabled = false;
+      };
+    }
+    const heard = (day, m) => async () => {                // the MP3 they heard (kept on the server; admin only)
+      const r = await fetch(`${STATS_API}/api/stats/render/${day}/${m.id}.mp3`, { headers: await A.headers() });
+      if (!r.ok) throw 0; return URL.createObjectURL(await r.blob());
+    };
+    const now = (m) => async () => {                       // the same verse and settings on this machine, not counted
+      const body = { ...(m.settings || {}), lines: m.lines || m.verse.split("\n"), stream: false };
+      const r = await fetch(`${RENDER_API}/api/render`, { method: "POST",
+        headers: { "Content-Type": "application/json", "x-pingala-replay": "1", ...(await A.headers()) }, body: JSON.stringify(body) });
+      if (!r.ok) throw 0; const j = await r.json();
+      return RENDER_API + j.audio.replace(/\.wav$/, ".mp3");
+    };
+    for (const [i, day] of d.days.entries()) {             // each day's verses, most chanted first, with the renders heard
+      const vs = Object.entries(day.tops.verses || {}).sort((a, b) => b[1] - a[1]);
+      if (!vs.length) continue;
+      const byVerse = {};
+      for (const m of day.renders || []) (byVerse[m.verse] = byVerse[m.verse] || []).push(m);
       const det = el("details", "fb-usage-verses"), list = el("ol");
-      det.append(el("summary", null, `Today's verses (${vs.length})`));
-      for (const [v, n] of vs) { const li = el("li"); li.append(el("span", "fb-usage-verse", v), el("span", "fb-meta", ` ×${n}`)); list.append(li); }
+      det.append(el("summary", null, `${i ? fmt(day.day) : "Today"}: verses (${vs.length})`));
+      for (const [v, n] of vs) {
+        const li = el("li"); li.append(el("span", "fb-usage-verse", v), el("span", "fb-meta", ` ×${n}`));
+        for (const m of byVerse[v] || []) {
+          const row = el("div", "fb-usage-render");
+          const b1 = el("button", "fb-usage-play", "▶ heard"), b2 = el("button", "fb-usage-play", "▶ now");
+          b1.type = b2.type = "button";
+          b1.title = "As they heard it"; b2.title = "The same verse and settings, rendered on this machine now (not counted)";
+          player(b1, heard(day.day, m)); player(b2, now(m));
+          const s_ = same(m), tag = s_ === null ? "" : s_ ? " · same model & code as now" : ` · then: ${m.model.ckpt}, code ${m.code}`;
+          row.append(b1, b2, el("span", "fb-meta fb-usage-how", `${m.at || ""} · ${how(m)}${tag}`)); li.append(row);
+        }
+        list.append(li);
+      }
       det.append(list); box.append(det);
     }
     box.append(el("p", "fb-meta fb-usage-note", `Days in ${d.tz}, from ${d.since}. Visitors are distinct addresses a day, hashed and never stored, and may run a little high after a server restart.`));
