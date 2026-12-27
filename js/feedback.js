@@ -113,8 +113,27 @@
       const r = await fetch(`${STATS_API}/api/stats/render/${day}/${m.id}.mp3`, { headers: await A.headers() });
       if (!r.ok) throw 0; return URL.createObjectURL(await r.blob());
     };
+    async function defaults(lines) {                       // a verse kept as text only: the settings the main page would
+      let o = { mode: "ardha", switch_hm: false, echo_visarga: false, taittiriya: false, vedic: false, flat: false,
+                strict_matra: true, speed: 1.4 };          // give it today (app.js: its opening options, then scan())
+      const scan = async () => {
+        const r = await fetch(`${RENDER_API}/api/analyse`, { method: "POST",
+          headers: { "Content-Type": "application/json", "x-pingala-replay": "1", ...(await A.headers()) },
+          body: JSON.stringify({ lines, mode: o.mode, switch_hm: o.switch_hm, echo_visarga: o.echo_visarga,
+                                 taittiriya: o.taittiriya, vedic: o.vedic }) });
+        if (!r.ok) throw 0; return r.json();
+      };
+      let r = await scan();
+      if (r.vedic) {                                       // accented: as app.js switches for it (tune still māntrika)
+        o = { ...o, mode: "pada", switch_hm: true, echo_visarga: true, vedic: true, taittiriya: true, strict_matra: false };
+        r = await scan();
+      }
+      const tune = r.default_tune || "māntrika";
+      return { ...o, tune, speed: (r.speeds || {})[tune] || 1.4 };
+    }
     const now = (m) => async () => {                       // the same verse and settings on this machine, not counted
-      const body = { ...(m.settings || {}), lines: m.lines || m.verse.split("\n"), stream: false };
+      const lines_ = m.lines || m.verse.split("\n");
+      const body = { ...(m.settings || await defaults(lines_)), lines: lines_, stream: false };
       const r = await fetch(`${RENDER_API}/api/render`, { method: "POST",
         headers: { "Content-Type": "application/json", "x-pingala-replay": "1", ...(await A.headers()) }, body: JSON.stringify(body) });
       if (!r.ok) throw 0; const j = await r.json();
