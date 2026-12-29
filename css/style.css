@@ -247,12 +247,13 @@ body.home .brand { visibility: hidden; }
 .metre-row [hidden] { display: none; }
 #sing { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: .6rem 0 0; position: relative; }
 #sing[hidden], #sing [hidden] { display: none; }
-#sing_mic { width: 2.9rem; height: 2.9rem; flex: none; border-radius: 50%; border: 1px solid var(--guru); background: transparent;
+#sing_mic, #sing_upload { width: 2.9rem; height: 2.9rem; flex: none; border-radius: 50%; border: 1px solid var(--guru); background: transparent;
   color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: background .2s, color .2s, border-color .2s; }
-#sing_mic svg, #sing_privacy svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#sing_mic svg { width: 1.3rem; height: 1.3rem; }
-#sing_mic:hover { color: var(--ink); border-color: var(--ink); }
+#sing_mic svg, #sing_upload svg, #sing_privacy svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#sing_mic svg, #sing_upload svg { width: 1.3rem; height: 1.3rem; }
+#sing_mic:hover, #sing_upload:hover { color: var(--ink); border-color: var(--ink); }
+#sing_upload:disabled { opacity: .4; cursor: default; }
 #sing_mic.on { background: var(--now); border-color: var(--now); color: #fff; animation: singing 1.4s ease-in-out infinite; }
 @keyframes singing { 50% { box-shadow: 0 0 0 .45rem rgba(160, 70, 40, .15); } }
 #sing svg { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

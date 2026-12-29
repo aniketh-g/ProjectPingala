@@ -5,11 +5,11 @@
   const MAX = 60;                                    // seconds
   const box = $("sing"), mic = $("sing_mic"), caption = $("sing_caption") || {}, status = $("sing_status");
   const form = $("sing_text"), text = $("sing_transcript"), go = $("sing_go"), note = $("sing_note");
-  const dialog = $("sing_consent");
+  const dialog = $("sing_consent"), upload = $("sing_upload"), file = $("sing_file");
   let rec = null, id = null;
 
   const offer = (on) => {                           // no Suśrotā here: compose only
-    box.hidden = !on; mic.hidden = !on; $("sing_privacy").hidden = !on; caption.hidden = !on;
+    box.hidden = !on; mic.hidden = !on; upload.hidden = !on; $("sing_privacy").hidden = !on; caption.hidden = !on;
     document.querySelectorAll(".way-sing, .way-or").forEach((x) => { x.hidden = !on; });   // no Suśrotā: writing only
   };
   offer(false);
@@ -115,6 +115,7 @@
   mic.onclick = async () => {
     if (rec) return rec.stop();
     if (!localStorage.getItem(CONSENT)) await askConsent();
+    upload.disabled = true;
     try { rec = await record(); } catch (e) { say(e.message || String(e)); return; }
     form.hidden = true; note.hidden = true; say(""); lastGood = null; showLive({}); other(false);
     mic.classList.add("on");
@@ -135,18 +136,52 @@
       if (s >= MAX) rec.stop();
     }, 250);
     const wav = await rec.done;
-    recording = false; clearInterval(pull); clearInterval(tick); rec = null; mic.classList.remove("on");
+    recording = false; clearInterval(pull); clearInterval(tick); rec = null; mic.classList.remove("on"); upload.disabled = false;
     if (!wav) { say(""); showLive({}); other(true); return; }
     if (wav === "silent") { say("No sound reached the microphone – check your mic settings"); other(true); return; }
+    transcribe(wav);
+  };
+
+  // Upload a recording instead of singing now: any audio the browser can decode, made mono 16 kHz WAV here (as the
+  // recorder's), its first MAX seconds; then the same steps as a recording.
+  upload.onclick = async () => {
+    if (rec) return;
+    if (!localStorage.getItem(CONSENT)) await askConsent();
+    file.value = ""; file.click();
+  };
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    form.hidden = true; note.hidden = true; showLive({}); other(false);
+    say("Reading the recording", true);
+    let wav, cut = false;
+    try {
+      const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 16000);
+      const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+      const n = Math.min(buf.length, Math.round(MAX * buf.sampleRate)), mono = new Float32Array(n);
+      cut = buf.length > n;
+      for (let c = 0; c < buf.numberOfChannels; c++) {
+        const ch = buf.getChannelData(c);
+        for (let i = 0; i < n; i++) mono[i] += ch[i] / buf.numberOfChannels;
+      }
+      let peak = 0; for (const v of mono) peak = Math.max(peak, Math.abs(v));
+      if (n < buf.sampleRate / 2 || peak < 1e-4) { say("No sound in this recording"); other(true); return; }
+      wav = wav16(mono, buf.sampleRate);
+    } catch (e) { say("This file could not be read as audio"); other(true); return; }
+    transcribe(wav, cut);
+  };
+
+  async function transcribe(wav, cut) {             // cut: an upload longer than MAX, only its start used
     say("Automatic Speech Recognition using Suśrotā", true);
     try {
       const out = await post("/api/sing/transcribe", wav);
       id = out.id; text.value = (out.lines.length ? out.lines : [out.text]).join("\n");   // by its pādas
       text.rows = Math.max(2, out.lines.length);
       liveLines.innerHTML = ""; form.hidden = false; showMetre(out); say("");
+      if (cut) { note.textContent = "Only the first minute of the recording was used"; note.classList.remove("warn"); note.hidden = false; }
       text.focus();
     } catch (e) { say(e.message); other(true); }
-  };
+  }
 
   go.onclick = async () => {
     if (!id || !text.value.trim()) return;
