@@ -65,7 +65,7 @@
   const STATS_API = window.PINGALA_API === "" ? LIVE : (window.PINGALA_API || LIVE);
   const tally = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ") || "–";
   async function load() {
-    if (!A.token) { $("fb_usage").hidden = true; return; }
+    if (!A.token) { $("fb_usage").hidden = $("fb_sings").hidden = $("fb_tunes").hidden = true; return; }
     let d;
     try {
       const r = await fetch(STATS_API + "/api/stats", { headers: await A.headers() });
@@ -166,25 +166,57 @@
       }
       det.append(list); box.append(det);
     }
-    try {                                                  // sung recordings shared with consent, newest first
+    try {                                                  // sung recordings shared with consent, newest first: own section
       const r = await fetch(`${STATS_API}/api/stats/sings`, { headers: await A.headers() });
       const sings = r.ok ? (await r.json()).sings : [];
-      if (sings.length) {
-        const det = el("details", "fb-usage-verses"), list = el("ol");
-        det.append(el("summary", null, `Shared recordings (${sings.length})`));
-        for (const g of sings) {
-          const li = el("li"), row = el("div", "fb-usage-render"), b = el("button", "fb-usage-play", "▶ play");
-          b.type = "button";
-          player(b, async () => {
-            const q = await fetch(`${STATS_API}/api/stats/sing/${g.day}/${g.id}.wav`, { headers: await A.headers() });
-            if (!q.ok) throw 0; return URL.createObjectURL(await q.blob());
-          });
-          li.append(el("span", "fb-usage-verse", g.text || "(no text)"));
-          row.append(b, el("span", "fb-meta fb-usage-how", `${(g.time || "").replace("T", " ").slice(0, 16)} UTC · ${g.metre || "no metre"}${g.signed_in ? " · signed in" : ""}`));
-          li.append(row); list.append(li);
-        }
-        det.append(list); box.append(det);
+      const sbox = $("fb_sings_body"); sbox.innerHTML = "";
+      if (!sings.length) sbox.append(el("p", "fb-none", "Nothing yet."));
+      const list = el("ol", "fb-sings");
+      for (const g of sings) {
+        const li = el("li"), row = el("div", "fb-usage-render"), b = el("button", "fb-usage-play", "▶ play");
+        b.type = "button";
+        player(b, async () => {
+          const q = await fetch(`${STATS_API}/api/stats/sing/${g.day}/${g.id}.wav`, { headers: await A.headers() });
+          if (!q.ok) throw 0; return URL.createObjectURL(await q.blob());
+        });
+        li.append(el("span", "fb-usage-verse", g.text || "(no text)"));
+        row.append(b, el("span", "fb-meta fb-usage-how", `${(g.time || "").replace("T", " ").slice(0, 16)} UTC · ${g.metre || "no metre"}${g.signed_in ? " · signed in" : ""}`));
+        li.append(row); list.append(li);
       }
+      if (sings.length) sbox.append(list);
+      $("fb_sings").hidden = false;
+    } catch {}
+    try {                                                  // tunes submitted from the Tune Lab, newest first: own section
+      const r = await fetch(`${STATS_API}/api/stats/tunes`, { headers: await A.headers() });
+      const tunes = r.ok ? (await r.json()).tunes : [];
+      const tbox = $("fb_tunes_body"); tbox.innerHTML = "";
+      if (!tunes.length) tbox.append(el("p", "fb-none", "Nothing yet."));
+      const list = el("ol", "fb-sings");
+      const sung = (g, lines) => async () => {             // their verse to their tune, rendered here (not counted)
+        const body = { lines, box_notes: g.notes, tune: g.tune || "māntrika", speed: g.speed || 1.4, stream: false,
+                       ...(g.sa_hz ? { sa_hz: g.sa_hz } : {}) };
+        const q = await fetch(`${RENDER_API}/api/render`, { method: "POST",
+          headers: { "Content-Type": "application/json", "x-pingala-replay": "1", ...(await A.headers()) }, body: JSON.stringify(body) });
+        if (!q.ok) throw 0; const j = await q.json();
+        return RENDER_API + j.audio.replace(/\.wav$/, ".mp3");
+      };
+      for (const g of tunes) {
+        const li = el("li");
+        li.append(el("span", "fb-usage-verse", g.name || "(no name)"));
+        const parts = [["their verse", g.verse], ["the tune's own verse", g.source]].filter(([, l]) => l.length);
+        for (const [label, lines] of parts) {
+          const row = el("div", "fb-usage-render"), b = el("button", "fb-usage-play", "▶ " + label);
+          b.type = "button"; b.title = "Rendered on this machine now with the submitted notes (not counted)";
+          player(b, sung(g, lines)); row.append(b, el("span", "fb-meta fb-usage-how fb-tune-lines", lines.join(" / "))); li.append(row);
+        }
+        const notes = g.notes.filter(Boolean).join(" ");
+        li.append(el("div", "fb-meta fb-tune-notes", notes), el("div", "fb-meta",
+          [`${(g.time || "").replace("T", " ").slice(0, 16)} UTC`, g.metre_name || g.metre || "no metre", g.sung ? "sung" : "",
+           g.tune && g.tune !== "māntrika" ? `from ${g.tune}` : "", g.scale, g.signed_in ? "signed in" : ""].filter(Boolean).join(" · ")));
+        list.append(li);
+      }
+      if (tunes.length) tbox.append(list);
+      $("fb_tunes").hidden = false;
     } catch {}
     box.append(el("p", "fb-meta fb-usage-note", `Days in ${d.tz}, from ${d.since}. Visitors are distinct addresses a day, hashed and never stored, and may run a little high after a server restart.`));
     $("fb_usage").hidden = false;

@@ -674,6 +674,10 @@ body.has-tune .lab-intro { display: none; }          /* the intro: only before a
 .feedback .fb-usage-verses summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
 .feedback .fb-usage-verses ol { margin: .5rem 0 0; padding-left: 1.6rem; max-height: 28rem; overflow-y: auto; }
 .feedback .fb-usage-verses li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.feedback .fb-sings { margin: .3rem 0 0; padding-left: 1.6rem; max-height: 28rem; overflow-y: auto; }   /* admin: shared recordings */
+.feedback .fb-sings li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.feedback .fb-tune-notes { margin-top: .35rem; font-variant-numeric: tabular-nums; word-spacing: .1rem; }
+.feedback .fb-tune-lines { font-family: var(--deva, inherit); }
 .feedback .fb-usage-verse { white-space: pre-line; font-family: var(--deva, inherit); }
 .feedback .fb-usage-render { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .35rem; font-size: .85rem; }
 .feedback .fb-usage-how { flex: 1 1 14rem; }
